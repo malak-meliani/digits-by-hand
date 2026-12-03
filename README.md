@@ -1,5 +1,7 @@
 # Digits by Hand: handwritten digit collection app (Lab 8, Part II)
 
+**Live:** <https://malak-meliani.github.io/digits-by-hand/> (share this) · round 2 test set: <https://malak-meliani.github.io/digits-by-hand/?c=test2> · team console: <https://malak-meliani.github.io/digits-by-hand/admin.html>
+
 This is a static website with no login. Anyone can open the link, choose their writing hand and write the digits 0 to 9. Your team then reviews the drawings and exports them as a ZIP that the notebook can read directly.
 
 - **Free stack:** plain HTML/CSS/JS (no build step) and a **Supabase** database on the free tier. You can host the site for free on GitHub Pages, Netlify or Cloudflare Pages.
