@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dataset console — Digits by Hand</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">7</span>
+      <span class="brand-name">Dataset console</span>
+    </a>
+    <span class="pill" id="mode-pill"></span>
+  </header>
+
+  <main>
+    <!-- ================= LOGIN ================= -->
+    <section class="card login" id="login" hidden>
+      <h1>Dataset console</h1>
+      <p>Enter the admin passphrase you set at the bottom of <code>supabase/schema.sql</code>.</p>
+      <form id="login-form">
+        <label class="sr-only" for="pass">Admin passphrase</label>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Admin passphrase" required>
+        <button class="btn btn-primary" type="submit" id="login-btn">Unlock</button>
+      </form>
+      <p class="login-err" id="login-err" role="alert" hidden></p>
+    </section>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section id="dash" hidden>
+      <div class="filter-row">
+        <label class="inline-field">Round
+          <span class="select"><select id="f-campaign"></select></span>
+        </label>
+        <button class="btn btn-ghost btn-sm" id="btn-reload" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+          Reload
+        </button>
+        <span class="muted" id="loaded-info"></span>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+
+      <div class="grid-2">
+        <div class="card panel">
+          <h2>Images per digit</h2>
+          <p class="sub">Approved and pending images (rejected excluded). The line marks the goal of <b id="goal-label">20</b> images per class.</p>
+          <div class="legend" aria-hidden="true">
+            <span><i class="key s1"></i>Approved</span>
+            <span><i class="key s2"></i>Pending review</span>
+          </div>
+          <div class="colchart" id="colchart" role="img"></div>
+          <details class="table-view">
+            <summary>Show as table</summary>
+            <div class="table-scroll"><table id="balance-table"></table></div>
+          </details>
+        </div>
+        <div class="card panel">
+          <h2>Who wrote them</h2>
+          <p class="sub">Share of images (rejected excluded). Useful for the "potential biases" part of the report.</p>
+          <div class="breakdowns" id="breakdowns"></div>
+        </div>
+      </div>
+
+      <!-- ---------------- Review ---------------- -->
+      <div class="card panel" id="review">
+        <div class="panel-head">
+          <div>
+            <h2>Review &amp; verify labels</h2>
+            <p class="sub">Click images to select them (Shift-click selects a range), then approve or reject. Rejected images are never exported.</p>
+          </div>
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" class="seg-btn active" data-view="digit">By digit</button>
+            <button type="button" class="seg-btn" data-view="writer">By writer</button>
+          </div>
+        </div>
+        <div class="review-filters">
+          <div class="seg" role="group" aria-label="Status" id="f-status">
+            <button type="button" class="seg-btn active" data-status="pending">Pending</button>
+            <button type="button" class="seg-btn" data-status="approved">Approved</button>
+            <button type="button" class="seg-btn" data-status="rejected">Rejected</button>
+            <button type="button" class="seg-btn" data-status="all">All</button>
+          </div>
+          <div class="chips" id="f-digit" role="group" aria-label="Digit"></div>
+        </div>
+        <div class="bulk" id="bulk">
+          <span id="sel-info">0 selected</span>
+          <button class="btn btn-sm btn-ok" type="button" data-act="approved">Approve</button>
+          <button class="btn btn-sm btn-bad" type="button" data-act="rejected">Reject</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-act="pending">Reset to pending</button>
+          <span class="spacer"></span>
+          <button class="btn btn-sm btn-ghost" type="button" id="btn-sel-page">Select shown</button>
+          <button class="btn btn-sm btn-ghost" type="button" id="btn-sel-none">Clear selection</button>
+        </div>
+        <div class="gallery" id="gallery"></div>
+        <div class="more-row"><button class="btn btn-ghost" type="button" id="btn-more" hidden>Show more</button></div>
+      </div>
+
+      <!-- ---------------- Export ---------------- -->
+      <div class="card panel" id="export">
+        <h2>Export dataset</h2>
+        <p class="sub">Download a ZIP that matches the notebook: one folder per round, one sub-folder per digit.</p>
+        <div class="export-grid">
+          <fieldset>
+            <legend>Rounds</legend>
+            <div id="x-campaigns" class="checks"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Include images that are</legend>
+            <div class="checks">
+              <label><input type="checkbox" id="x-approved" checked> approved</label>
+              <label><input type="checkbox" id="x-pending"> still pending review</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Image files</legend>
+            <div class="checks">
+              <label><input type="radio" name="x-style" value="raw" checked> Original 280×280, black ink on white <span class="muted">(the notebook preprocesses them)</span></label>
+              <label><input type="radio" name="x-style" value="mnist"> MNIST-style 28×28, white on black <span class="muted">(already preprocessed)</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Extras</legend>
+            <div class="checks">
+              <label><input type="checkbox" id="x-npz" checked> NumPy <code>.npz</code> per round (X, y, writer…)</label>
+              <label><input type="checkbox" id="x-strokes"> Raw pen strokes (<code>strokes.jsonl</code>)</label>
+              <label><input type="checkbox" id="x-indep" checked> Independent rounds: drop writers of a later round who already wrote in an earlier one <span class="muted" id="x-indep-n"></span></label>
+              <label><input type="checkbox" id="x-balance"> Balance classes (downsample each digit to the smallest class)</label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="export-foot">
+          <p class="muted" id="x-summary"></p>
+          <button class="btn btn-primary btn-lg" type="button" id="btn-export">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Download ZIP
+          </button>
+        </div>
+        <div class="progress-bar" id="x-progress" hidden><div></div></div>
+        <p class="login-err" id="x-err" role="alert" hidden></p>
+      </div>
+
+      <div class="demo-tools" id="demo-tools" hidden>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-demo-clear">Delete demo data in this browser</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

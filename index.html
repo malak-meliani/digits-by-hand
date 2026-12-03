@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Digits by Hand — write 0–9, teach a neural network</title>
+  <meta name="description" content="A 1-minute handwriting experiment: write the digits 0 to 9 to help students build a real-world handwritten digit dataset. No sign-up, fully anonymous.">
+  <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+
+  <!-- Link previews (Reddit, Discord, X...). After deploying, replace og-image.png
+       by the FULL url, e.g. https://your-name.github.io/digits/og-image.png -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Write ten digits. Teach a machine to read.">
+  <meta property="og:description" content="A 1-minute handwriting experiment for a university deep learning lab. No sign-up, fully anonymous.">
+  <meta property="og:image" content="og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght,SOFT@9..144,500..700,50&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" id="brand">
+      <span class="brand-mark" aria-hidden="true">7</span>
+      <span class="brand-name" id="brand-name">Digits by Hand</span>
+    </a>
+    <label class="lang">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+      <select id="lang-select" data-i18n-aria="lang_label"></select>
+    </label>
+  </header>
+
+  <div class="banner" id="demo-banner" data-i18n="demo" hidden></div>
+
+  <main>
+    <!-- ======================= HOME ======================= -->
+    <section class="screen" id="screen-home" aria-labelledby="hero-title">
+      <div class="home-grid">
+        <div class="hero">
+          <p class="kicker"><span class="dot" aria-hidden="true"></span><span data-i18n="hero_kicker"></span></p>
+          <h1 id="hero-title"><span class="line" data-i18n="hero_a"></span><span class="line"><span class="hl" data-i18n="hero_b"></span></span></h1>
+          <p class="lead" data-i18n="hero_sub"></p>
+          <div class="digit-strip" aria-hidden="true">
+            <span style="--r:-6deg;--d:0s">0</span><span style="--r:4deg;--d:.2s">1</span><span style="--r:-3deg;--d:.4s">2</span><span style="--r:7deg;--d:.6s">3</span><span style="--r:-5deg;--d:.8s">4</span><span style="--r:3deg;--d:1s">5</span><span style="--r:-7deg;--d:1.2s">6</span><span style="--r:5deg;--d:1.4s">7</span><span style="--r:-2deg;--d:1.6s">8</span><span style="--r:6deg;--d:1.8s">9</span>
+          </div>
+          <div class="stats" id="stats" hidden>
+            <div class="stat"><b id="stat-digits">0</b><span data-i18n="stat_digits"></span></div>
+            <div class="stat"><b id="stat-writers">0</b><span data-i18n="stat_writers"></span></div>
+            <div class="stat"><b id="stat-countries">0</b><span data-i18n="stat_countries"></span></div>
+          </div>
+        </div>
+
+        <form class="card form-card" id="profile-form" novalidate>
+          <h2 data-i18n="form_title"></h2>
+          <fieldset id="hand-field">
+            <legend data-i18n="hand_q"></legend>
+            <div class="hand-options">
+              <label class="hand-opt">
+                <input type="radio" name="hand" value="left">
+                <span class="hand-card"><span class="hand-emoji" aria-hidden="true"><span class="mirror">✍️</span></span><span data-i18n="hand_left"></span></span>
+              </label>
+              <label class="hand-opt">
+                <input type="radio" name="hand" value="right">
+                <span class="hand-card"><span class="hand-emoji" aria-hidden="true">✍️</span><span data-i18n="hand_right"></span></span>
+              </label>
+              <label class="hand-opt">
+                <input type="radio" name="hand" value="ambidextrous">
+                <span class="hand-card"><span class="hand-emoji" aria-hidden="true"><span class="mirror">✍️</span>✍️</span><span data-i18n="hand_both"></span></span>
+              </label>
+            </div>
+            <p class="field-error" id="hand-error" data-i18n="pick_hand" role="alert" hidden></p>
+          </fieldset>
+
+          <div class="row-2">
+            <label class="field">
+              <span><span data-i18n="age_q"></span> <em>· <span data-i18n="optional"></span></em></span>
+              <span class="select">
+                <select id="age">
+                  <option value="" data-i18n="prefer_not"></option>
+                  <option value="under18" data-i18n="age_under18"></option>
+                  <option value="18-24">18–24</option>
+                  <option value="25-34">25–34</option>
+                  <option value="35-44">35–44</option>
+                  <option value="45-54">45–54</option>
+                  <option value="55plus">55+</option>
+                </select>
+              </span>
+            </label>
+            <label class="field">
+              <span><span data-i18n="country_q"></span> <em>· <span data-i18n="optional"></span></em></span>
+              <span class="select"><select id="country"></select></span>
+            </label>
+          </div>
+
+          <p class="privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span data-i18n="privacy"></span>
+          </p>
+
+          <button class="btn btn-primary btn-lg btn-block" type="submit">
+            <span data-i18n="start"></span>
+            <svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="digits-note" data-i18n="digits_note"></p>
+        </form>
+      </div>
+
+      <div class="info-grid">
+        <div class="card info-card">
+          <h3 data-i18n="tips_title"></h3>
+          <ul class="tips">
+            <li><span class="tip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span data-i18n="tip1"></span></li>
+            <li><span class="tip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span data-i18n="tip2"></span></li>
+            <li><span class="tip-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><span data-i18n="tip3"></span></li>
+          </ul>
+        </div>
+        <div class="card info-card">
+          <h3 data-i18n="faq_title"></h3>
+          <details><summary data-i18n="faq1_q"></summary><p data-i18n="faq1_a"></p></details>
+          <details><summary data-i18n="faq2_q"></summary><p data-i18n="faq2_a"></p></details>
+          <details><summary data-i18n="faq3_q"></summary><p data-i18n="faq3_a"></p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= DRAW ======================= -->
+    <section class="screen" id="screen-draw" hidden>
+      <div class="draw-wrap">
+        <div class="draw-top">
+          <button class="icon-btn" id="btn-back" type="button" data-i18n-aria="back">
+            <svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          </button>
+          <ol class="progress" id="progress"></ol>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-label"><span id="prompt-count">1 / 10</span><b data-i18n="draw_prompt"></b></p>
+          <div class="prompt-digit" id="prompt-digit" aria-live="polite">0</div>
+        </div>
+        <p class="style-tip" id="style-tip" hidden></p>
+
+        <div class="pad" id="pad-box">
+          <canvas id="pad" role="img" aria-label="Drawing area"></canvas>
+          <div class="pad-guide" aria-hidden="true"></div>
+          <div class="pad-placeholder" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            <span data-i18n="draw_hint"></span>
+          </div>
+        </div>
+        <p class="pad-msg" id="pad-msg" role="status" aria-live="polite"></p>
+
+        <div class="controls">
+          <button class="btn btn-ghost" id="btn-undo" type="button">
+            <svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            <span class="label-opt" data-i18n="undo"></span>
+          </button>
+          <button class="btn btn-ghost" id="btn-clear" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+            <span class="label-opt" data-i18n="clear"></span>
+          </button>
+          <span class="spacer"></span>
+          <button class="btn btn-primary" id="btn-next" type="button">
+            <span id="next-label" data-i18n="next"></span>
+            <svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <p class="keys-hint" data-i18n="keys_hint"></p>
+      </div>
+    </section>
+
+    <!-- ======================= REVIEW ======================= -->
+    <section class="screen" id="screen-review" hidden>
+      <div class="review-wrap">
+        <h2 class="screen-title" id="review-title" tabindex="-1" data-i18n="review_title"></h2>
+        <p class="screen-sub" data-i18n="review_sub"></p>
+        <div class="review-grid" id="review-grid"></div>
+        <p class="send-error" id="send-error" role="alert" hidden></p>
+        <div class="controls">
+          <button class="btn btn-ghost" id="btn-review-back" type="button">
+            <svg class="flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            <span data-i18n="back"></span>
+          </button>
+          <span class="spacer"></span>
+          <button class="btn btn-primary btn-lg" id="btn-submit" type="button">
+            <span id="submit-label" data-i18n="submit"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= THANKS ======================= -->
+    <section class="screen" id="screen-thanks" hidden>
+      <div class="thanks-wrap">
+        <div class="card thanks-card">
+          <svg class="check" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="37"/><path d="M23 38l9.5 9.5L52 28"/></svg>
+          <h2 class="screen-title" id="thanks-title" tabindex="-1" data-i18n="thanks_title"></h2>
+          <p class="screen-sub" data-i18n="thanks_sub"></p>
+          <p class="thanks-total" id="thanks-total"></p>
+          <div class="thanks-digits" id="thanks-digits" aria-hidden="true"></div>
+          <div class="thanks-actions">
+            <button class="btn btn-primary btn-lg" id="btn-again" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              <span data-i18n="again"></span>
+            </button>
+            <p class="hint" data-i18n="again_sub"></p>
+            <button class="btn btn-ghost" id="btn-share" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span data-i18n="share"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer"></footer>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

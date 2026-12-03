@@ -1,0 +1,5 @@
+.claude/
+__pycache__/
+dataset_*/
+metadata.csv
+*.zip
