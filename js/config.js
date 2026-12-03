@@ -11,8 +11,8 @@ export const CONFIG = {
   // NEVER put the service_role / secret key here: this file is public.
   // While these still contain "YOUR-", the app runs in DEMO mode
   // (drawings are kept in your own browser only, nothing is sent).
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
-  SUPABASE_KEY: 'YOUR-ANON-OR-PUBLISHABLE-KEY',
+  SUPABASE_URL: 'https://kiyusnriajrizmzweqmx.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_r0xgEJR9KvYXQ4x52BTLtw_e3UcoIeD',
 
   // Collection rounds. The first one is used by default.
   // Share  https://your-site/?c=test2  to collect the 2nd independent test set (Step 6).
