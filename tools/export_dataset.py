@@ -134,13 +134,13 @@ def main():
         with open(path, "wb") as f:
             f.write(base64.b64decode(r["image_png"].split(",", 1)[1]))
         meta.append([rel, folder, r["campaign"], r["digit"], w, r["writer_id"], r["set_index"], r["handedness"],
-                     r.get("age_range") or "", r.get("country") or "", r.get("input_device") or "",
+                     r.get("input_device") or "",
                      r.get("ui_lang") or "", r.get("draw_ms") or "", r["status"], r["created_at"], r["id"]])
 
     with open(os.path.join(a.out, "metadata.csv"), "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
         wr.writerow(["file", "folder", "campaign", "digit", "writer", "writer_id", "set_index", "handedness",
-                     "age_range", "country", "input_device", "ui_lang", "draw_ms", "status", "created_at", "id"])
+                     "input_device", "ui_lang", "draw_ms", "status", "created_at", "id"])
         wr.writerows(meta)
 
     for folder in sorted({m[1] for m in meta}):

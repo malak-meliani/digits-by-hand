@@ -5,7 +5,6 @@ import { CONFIG, getCampaign } from './config.js';
 import { LANGS, detectLang, setLang, getLang, t, applyI18n, fmt } from './i18n.js';
 import { InkPad, renderPNG, renderThumb, inkStats, serializeStrokes } from './ink.js';
 import { store, uuid } from './store.js';
-import { COUNTRY_CODES } from './countries.js';
 
 const $ = (sel) => document.querySelector(sel);
 const LS = { writer: 'dbh.writer', profile: 'dbh.profile', sets: 'dbh.sets', total: 'dbh.total', lang: 'dbh.lang' };
@@ -47,7 +46,6 @@ function initLang() {
 
 function refreshTexts() {
   applyI18n();
-  buildCountries();
   $('#brand-name').textContent = CONFIG.APP_NAME;
   $('#footer').textContent = CONFIG.TEAM_LINE;
   if (state.screen === 'draw') updateDrawTexts();
@@ -57,39 +55,14 @@ function refreshTexts() {
 // ---------------------------------------------------------------------
 //  Profile form
 // ---------------------------------------------------------------------
-function guessRegion() {
-  for (const l of navigator.languages || []) {
-    const m = String(l).match(/-([A-Z]{2})$/i);
-    if (m && COUNTRY_CODES.includes(m[1].toUpperCase())) return m[1].toUpperCase();
-  }
-  return null;
-}
-
-function buildCountries() {
-  const sel = $('#country');
-  const cur = sel.value || state.profile.country || '';
-  let names = null;
-  try { names = new Intl.DisplayNames([getLang()], { type: 'region' }); } catch (_) { /* old browser */ }
-  const name = (c) => { try { return (names && names.of(c)) || c; } catch (_) { return c; } };
-  const items = COUNTRY_CODES.map((c) => ({ c, n: name(c) })).sort((a, b) => a.n.localeCompare(b.n, getLang()));
-  sel.innerHTML = '';
-  sel.add(new Option(t('prefer_not'), ''));
-  const guess = guessRegion();
-  if (guess) {
-    sel.add(new Option(name(guess), guess));
-    const sep = new Option('──────────', '');
-    sep.disabled = true;
-    sel.add(sep);
-  }
-  for (const it of items) sel.add(new Option(it.n, it.c));
-  sel.value = cur;
-}
+const HANDS = ['left', 'right'];
 
 function initForm() {
   const form = $('#profile-form');
+  // A profile saved by an older version may say "ambidextrous": ignore it so the person picks again
+  if (!HANDS.includes(state.profile.handedness)) state.profile = {};
   const p = state.profile;
-  if (p.handedness) { const r = form.querySelector(`input[value="${p.handedness}"]`); if (r) r.checked = true; }
-  if (p.age_range) $('#age').value = p.age_range;
+  if (p.handedness) form.querySelector(`input[value="${p.handedness}"]`).checked = true;
   form.addEventListener('change', () => $('#hand-error').hidden = true);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -100,7 +73,7 @@ function initForm() {
       f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
       return;
     }
-    state.profile = { handedness: hand.value, age_range: $('#age').value || null, country: $('#country').value || null };
+    state.profile = { handedness: hand.value };
     ls.set(LS.profile, JSON.stringify(state.profile));
     startSet(state.drawings.some(Boolean) && !state.submitted);
   });
@@ -328,8 +301,6 @@ async function submit() {
       set_index: state.setIndex,
       digit,
       handedness: p.handedness,
-      age_range: p.age_range || null,
-      country: p.country || null,
       input_device: snap.device,
       ui_lang: getLang(),
       image_png: renderPNG(paths),
@@ -451,7 +422,6 @@ async function loadStats() {
     if (!s || !s.samples) return;
     $('#stat-digits').textContent = fmt(s.samples);
     $('#stat-writers').textContent = fmt(s.writers);
-    $('#stat-countries').textContent = fmt(s.countries);
     $('#stats').hidden = false;
   } catch (e) {
     console.warn('Stats unavailable:', e.message);

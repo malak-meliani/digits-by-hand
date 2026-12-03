@@ -27,8 +27,6 @@ const S = {
 const nf = new Intl.NumberFormat('en');
 const n = (x) => nf.format(x);
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const regionNames = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (_) { return null; } })();
-const countryName = (c) => { try { return (regionNames && regionNames.of(c)) || c; } catch (_) { return c; } };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
 function toast(msg) {
@@ -114,7 +112,7 @@ function renderTiles() {
     { label: 'Approved', value: n(by('approved')), note: `${pct(by('approved'), rows.length)}% reviewed OK`, dot: 'var(--ok)' },
     { label: 'Pending review', value: n(by('pending')), note: 'not checked yet', dot: 'var(--muted)' },
     { label: 'Rejected', value: n(by('rejected')), note: 'never exported', dot: 'var(--bad)' },
-    { label: 'Writers', value: n(new Set(k.map((r) => r.writer_id)).size), note: `${n(new Set(k.map((r) => r.country).filter(Boolean)).size)} countries` },
+    { label: 'Writers', value: n(new Set(k.map((r) => r.writer_id)).size), note: `${n(new Set(k.filter((r) => r.handedness === 'left').map((r) => r.writer_id)).size)} left-handed` },
     { label: 'Class balance', value: max ? (max / Math.max(min, 1)).toFixed(2) : '–', note: `max/min · min ${n(min)}, max ${n(max)}` },
   ];
   const box = $('#tiles');
@@ -249,16 +247,8 @@ function renderBreakdowns() {
     return items;
   };
   const groups = [
-    { title: 'Handedness', items: count('handedness', ['right', 'left', 'ambidextrous'], (k) => ({ right: 'Right-handed', left: 'Left-handed', ambidextrous: 'Ambidextrous' }[k] || k)) },
+    { title: 'Handedness', items: count('handedness', ['right', 'left'], (k) => ({ right: 'Right-handed', left: 'Left-handed' }[k] || k)) },
     { title: 'Input device', items: count('input_device', ['touch', 'pen', 'mouse', 'unknown', ''], (k) => ({ touch: 'Finger (touch)', pen: 'Stylus', mouse: 'Mouse', unknown: 'Unknown' }[k] || 'Unknown')) },
-    { title: 'Age range', items: count('age_range', ['under18', '18-24', '25-34', '35-44', '45-54', '55plus', ''], (k) => ({ under18: 'Under 18', '55plus': '55+', '': 'Not given' }[k] || k)) },
-    { title: 'Country', items: (() => {
-      const all = count('country', null, (k) => (k ? countryName(k) : 'Not given'));
-      const given = all.filter((i) => i.k), none = all.filter((i) => !i.k);
-      const top = given.slice(0, 6);
-      const other = given.slice(6).reduce((s, i) => s + i.v, 0);
-      return [...top, ...(other ? [{ k: 'other', v: other, name: `Other (${given.length - 6})` }] : []), ...none];
-    })() },
   ];
   const box = $('#breakdowns');
   box.innerHTML = '';
@@ -316,7 +306,7 @@ function thumb(r) {
   const b = el('button', `thumb ${r.status}${S.selected.has(r.id) ? ' sel' : ''}`);
   b.type = 'button';
   b.dataset.id = r.id;
-  b.title = `Digit ${r.digit} · ${r.handedness} · ${r.input_device || '?'} · ${r.country || '–'} · ${r.campaign} · ${new Date(r.created_at).toLocaleString()}`;
+  b.title = `Digit ${r.digit} · ${r.handedness} · ${r.input_device || '?'} · ${r.campaign} · ${new Date(r.created_at).toLocaleString()}`;
   b.setAttribute('aria-pressed', S.selected.has(r.id) ? 'true' : 'false');
   b.setAttribute('aria-label', `Digit ${r.digit}, ${r.status}`);
   const img = new Image();
@@ -361,7 +351,7 @@ function renderGallery() {
       const row = el('div', 'wrow');
       const info = el('div', 'wrow-info');
       info.appendChild(el('b', '', `Writer ${r0.writer_id.slice(0, 6)} · set ${r0.set_index}`));
-      info.appendChild(el('div', '', `${r0.handedness} · ${r0.input_device || '?'} · ${r0.country ? countryName(r0.country) : 'no country'}${r0.age_range ? ' · ' + r0.age_range : ''}`));
+      info.appendChild(el('div', '', `${r0.handedness} · ${r0.input_device || '?'}`));
       info.appendChild(el('div', '', `${r0.campaign} · ${new Date(r0.created_at).toLocaleDateString()}`));
       const selRow = el('button', '', 'Select this set');
       selRow.type = 'button';

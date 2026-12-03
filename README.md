@@ -29,9 +29,9 @@ Digits/
 | Structured folders `dataset_groupX/0 … 9/` | ZIP or script output: `dataset_groupX/<digit>/<writer>_<digit>_s<set>.png` |
 | ~20 images per class | Each set gives 1 image per class, so the classes stay balanced. The admin chart shows each class against the goal of 20 |
 | 2nd independent test set (Step 6) | Share `…/?c=test2`. Those drawings go to `dataset_groupX_test2/`. The export can drop people who already wrote in round 1 |
-| Report 3.2 (statistics, biases) | The admin page shows counts per class, handedness, input device (finger, stylus or mouse), age range and country |
+| Report 3.2 (statistics, biases) | The admin page shows counts per class, handedness (left or right) and input device (finger, stylus or mouse) |
 
-Metadata stored with each digit: handedness (required), age range and country (optional), input device (detected automatically), interface language, drawing time and the raw pen strokes. No names, emails or accounts.
+Metadata stored with each digit: handedness (left or right, required), input device (detected automatically), interface language, drawing time and the raw pen strokes. No names, emails or accounts. (The database still has `age_range` and `country` columns from the first version; the app no longer fills them.)
 
 ## Setup (about 10 minutes)
 

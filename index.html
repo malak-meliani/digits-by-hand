@@ -55,7 +55,6 @@
           <div class="stats" id="stats" hidden>
             <div class="stat"><b id="stat-digits">0</b><span data-i18n="stat_digits"></span></div>
             <div class="stat"><b id="stat-writers">0</b><span data-i18n="stat_writers"></span></div>
-            <div class="stat"><b id="stat-countries">0</b><span data-i18n="stat_countries"></span></div>
           </div>
         </div>
 
@@ -72,34 +71,9 @@
                 <input type="radio" name="hand" value="right">
                 <span class="hand-card"><span class="hand-emoji" aria-hidden="true">✍️</span><span data-i18n="hand_right"></span></span>
               </label>
-              <label class="hand-opt">
-                <input type="radio" name="hand" value="ambidextrous">
-                <span class="hand-card"><span class="hand-emoji" aria-hidden="true"><span class="mirror">✍️</span>✍️</span><span data-i18n="hand_both"></span></span>
-              </label>
             </div>
             <p class="field-error" id="hand-error" data-i18n="pick_hand" role="alert" hidden></p>
           </fieldset>
-
-          <div class="row-2">
-            <label class="field">
-              <span><span data-i18n="age_q"></span> <em>· <span data-i18n="optional"></span></em></span>
-              <span class="select">
-                <select id="age">
-                  <option value="" data-i18n="prefer_not"></option>
-                  <option value="under18" data-i18n="age_under18"></option>
-                  <option value="18-24">18–24</option>
-                  <option value="25-34">25–34</option>
-                  <option value="35-44">35–44</option>
-                  <option value="45-54">45–54</option>
-                  <option value="55plus">55+</option>
-                </select>
-              </span>
-            </label>
-            <label class="field">
-              <span><span data-i18n="country_q"></span> <em>· <span data-i18n="optional"></span></em></span>
-              <span class="select"><select id="country"></select></span>
-            </label>
-          </div>
 
           <p class="privacy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>

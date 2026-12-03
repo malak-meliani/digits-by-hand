@@ -192,7 +192,7 @@ export async function buildExport(rows, opts, onProgress = () => {}) {
   const meta = [];
   const used = new Set();
   const perFolder = new Map();   // folder -> { X:[], y:[], writer:[], set:[], hand:[], file:[] }
-  const handCode = { right: 0, left: 1, ambidextrous: 2 };
+  const handCode = { right: 0, left: 1 };
   const strokesLines = [];
   const needMnist = withNpz || imageStyle === 'mnist';
 
@@ -216,7 +216,7 @@ export async function buildExport(rows, opts, onProgress = () => {}) {
       p.X.push(mnist); p.y.push(r.digit); p.writer.push(Number(w.slice(1))); p.set.push(r.set_index);
       p.hand.push(handCode[r.handedness] ?? -1); p.file.push(name);
     }
-    meta.push([name, folder, r.campaign, r.digit, w, r.writer_id, r.set_index, r.handedness, r.age_range, r.country,
+    meta.push([name, folder, r.campaign, r.digit, w, r.writer_id, r.set_index, r.handedness,
       r.input_device, r.ui_lang, r.draw_ms, r.status, r.created_at, r.id]);
     if (withStrokes && strokesById && strokesById.get(r.id)) {
       strokesLines.push(JSON.stringify({ file: name, digit: r.digit, writer: w, strokes: strokesById.get(r.id) }));
@@ -226,8 +226,8 @@ export async function buildExport(rows, opts, onProgress = () => {}) {
   onProgress(1);
 
   const enc = new TextEncoder();
-  const header = ['file', 'folder', 'campaign', 'digit', 'writer', 'writer_id', 'set_index', 'handedness', 'age_range',
-    'country', 'input_device', 'ui_lang', 'draw_ms', 'status', 'created_at', 'id'];
+  const header = ['file', 'folder', 'campaign', 'digit', 'writer', 'writer_id', 'set_index', 'handedness',
+    'input_device', 'ui_lang', 'draw_ms', 'status', 'created_at', 'id'];
   const csv = [header, ...meta].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
   files.push({ name: 'metadata.csv', data: enc.encode(csv) });
 
@@ -261,7 +261,7 @@ function readme(rows, perFolder, imageStyle, nWriters) {
   for (const f of folders) {
     const fr = rows.filter((r) => folderFor(r.campaign) === f);
     const counts = Array.from({ length: 10 }, (_, d) => fr.filter((r) => r.digit === d).length);
-    const hands = ['right', 'left', 'ambidextrous'].map((h) => `${h} ${fr.filter((r) => r.handedness === h).length}`).join(', ');
+    const hands = ['right', 'left'].map((h) => `${h} ${fr.filter((r) => r.handedness === h).length}`).join(', ');
     lines.push(`${f}/  (${fr.length} images, ${new Set(fr.map((r) => r.writer_id)).size} writers)`);
     lines.push(`  per class 0-9: ${counts.join(' ')}   max/min = ${(Math.max(...counts) / Math.max(1, Math.min(...counts))).toFixed(2)}`);
     lines.push(`  handedness (images): ${hands}`, '');
@@ -271,9 +271,9 @@ function readme(rows, perFolder, imageStyle, nWriters) {
   lines.push(imageStyle === 'mnist'
     ? 'PNG files are already MNIST-style: 28x28, white digit on black, centred by centre of mass.'
     : 'PNG files are 280x280, black ink on a white background (like a scanned paper box).\nThe notebook function load_digit_folder() / preprocess_digit() turns them into 28x28 MNIST-style images.');
-  lines.push('', 'metadata.csv : one row per image (writer, set, handedness, age range, country, input device, ...).');
+  lines.push('', 'metadata.csv : one row per image (writer, set, handedness, input device, ...).');
   lines.push('<folder>.npz : X (N,28,28) uint8 0-255 MNIST-style, y (N,), writer (N,), set_index (N,),');
-  lines.push('               handedness (N,) 0=right 1=left 2=ambidextrous, filenames (N,).');
+  lines.push('               handedness (N,) 0=right 1=left, filenames (N,).');
   lines.push('strokes.jsonl: (optional) raw pen trajectories, points [x, y, t_ms] with x, y in [0, 1].', '');
   lines.push('Python', '------');
   lines.push('import numpy as np');

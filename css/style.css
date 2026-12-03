@@ -262,7 +262,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px 
 .form-card h2 { margin: 0 0 18px; font-size: 1.25rem; letter-spacing: -0.01em; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
-.hand-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hand-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .hand-opt { position: relative; }
 .hand-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .hand-card {
@@ -299,9 +299,6 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
 .shake { animation: shake 0.4s; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
-.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; align-items: end; }
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; font-weight: 600; min-width: 0; }
-.field em { font-style: normal; font-weight: 400; color: var(--muted); }
 .select {
   position: relative;
 }
@@ -555,7 +552,6 @@ details p { margin: 0 0 14px; color: var(--ink-2); font-size: 0.95rem; }
   .form-card { padding: 20px 16px; }
   .hand-card { min-height: 92px; font-size: 0.82rem; }
   .hand-emoji { font-size: 28px; }
-  .row-2 { grid-template-columns: 1fr; }
   .digit-strip span { font-size: 22px; border-radius: 8px; }
   .digit-strip { gap: 5px; }
   .lead { font-size: 1rem; }
